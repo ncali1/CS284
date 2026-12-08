@@ -31,7 +31,7 @@ public class Complexity {
 	public static void method3(int n) {
 		// O(logn)
 		int counter= 0;
-		for (int i=1; i<0; i*= 2) {
+		for (int i=1; i<n; i*= 2) { // was i<0, so the loop never ran
 			System.out.println("Operation "+counter);
 			counter++;
 		}
@@ -58,6 +58,7 @@ public class Complexity {
 			}
 		}
 	
+	// O(2^n): each call makes two recursive calls
 	public static int method6(int n) {
 		if (n<=0) {
 			return n;

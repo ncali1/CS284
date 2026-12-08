@@ -42,42 +42,29 @@ public class IDLList<E> {
 	
 	
 	
+	// Inserts elem so that it ends up at position index (0 = front, size = back)
 	public boolean add(int index, E elem) {
-		
-		if (index < 0 || index > size - 1) {
-			throw new IndexOutOfBoundsException();
+		if (index < 0 || index > size) {
+			throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + size);
 		}
-		
-		if (size ==0) {
-			Node<E> newN = new Node<E>(elem);
-			head = newN;
-			tail = newN;
-			size++;
-			indices.add(0,newN);
-		}
-		
 		if (index == 0) {
-			head = new Node<>(elem, null, head);
-			indices.add(0, this.head);
-			size++;
-			return true;
-			
-
-		}else {
-			Node<E> curr = indices.get(index);
-			Node<E> newCurr = new Node<>(elem, curr, curr.prev);
-			curr.prev.next = newCurr;
-			curr.prev = newCurr;
-			size++;
-			indices.add(index, newCurr);
+			return add(elem);
 		}
+		if (index == size) {
+			return append(elem);
+		}
+		// Insert between curr.prev and curr
+		Node<E> curr = indices.get(index);
+		Node<E> newCurr = new Node<>(elem, curr.prev, curr);
+		curr.prev.next = newCurr;
+		curr.prev = newCurr;
+		indices.add(index, newCurr);
+		size++;
 		return true;
-		
-	
 	}
 	
 	
-	
+	// Adds elem at the head of the list
 	public boolean add(E elem) {
 		if (head == null) {
 			head = new Node<E>(elem);
@@ -87,43 +74,48 @@ public class IDLList<E> {
 			head = new Node<E>(elem, null, current);
 			current.prev = head;
 		}
+		indices.add(0, head); // keep the index list in sync with the nodes
 		size++;
 		return true;
 	}
 	
 	
-	 
+	// Adds elem at the tail of the list
 	public boolean append(E elem) {
-		 if (elem == null) {
-			 throw new IllegalStateException();
-		 }else if (tail ==null) {
-			 add(elem);
-		 }else {
-			 Node<E> current = tail;
-			 tail = new Node<E>(elem);
-			 current.next = tail;
-			 indices.add(tail);
-			 size++;
+		 if (tail == null) {
+			 return add(elem);
 		 }
-		return true; 
+		 Node<E> current = tail;
+		 tail = new Node<E>(elem, current, null); // link back to the old tail too
+		 current.next = tail;
+		 indices.add(tail);
+		 size++;
+		 return true;
 	}
 	
 	
 	public E get(int index) {
+		if (index < 0 || index >= size) {
+			throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + size);
+		}
 		return indices.get(index).data;
 	}
 	
 	
 	public E getHead() {
-		return this.get(0);
+		if (size == 0) {
+			throw new IllegalStateException("List is empty");
+		}
+		return head.data;
 	}
 		
-
 	
 	public E getLast() {
-		return this.get(size-1);
+		if (size == 0) {
+			throw new IllegalStateException("List is empty");
+		}
+		return tail.data;
 	}
-	
 	
 	
 	public int size() {
@@ -131,39 +123,42 @@ public class IDLList<E> {
 	}
 
 	
+	// Removes and returns the head
 	public E remove() {
+		if (size == 0) {
+			throw new IllegalStateException("List is empty");
+		}
 		return removeAt(0);
 	}
 
 
-	
+	// Removes and returns the tail
 	public E removeLast() {
+		if (size == 0) {
+			throw new IllegalStateException("List is empty");
+		}
 		return removeAt(size-1);
 	}
 	
 	
+	// Removes and returns the element at index
 	public E removeAt(int index) {
-		if (index < 0 || size < index) {
-			throw new IllegalStateException();
+		if (index < 0 || index >= size) {
+			throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + size);
 		}
-		Node<E> current = head;
-		if (index == 0) {
-			head = head.next;
-			current.next = null;
-			head.prev = null;
-			indices.remove(index);
-			size--;
-			return current.data;
-		} 
-		if(current.next == null) {
+		// Jump straight to the node through the index list (the old code always
+		// started from the head, so it removed the wrong node)
+		Node<E> current = indices.get(index);
+		if (current.prev == null) {
+			head = current.next;
+		} else {
+			current.prev.next = current.next;
+		}
+		if (current.next == null) {
 			tail = current.prev;
-			current.prev = null;
-			indices.remove(index);
-			size--;
-			return current.data;
+		} else {
+			current.next.prev = current.prev;
 		}
-		current.next.prev = current.prev;
-		current.prev.next = current.next;
 		current.prev = null;
 		current.next = null;
 		indices.remove(index);
@@ -172,23 +167,27 @@ public class IDLList<E> {
 	}
 		
 		
+	// Removes the first occurrence of elem; returns false if it is not in the list
 	public boolean remove(E elem) {
-			for(int i = 0; i < size; i++) {
-				if (indices.get(i).data.equals(elem)) {
-					removeAt(i);
-					return true;
-				}
+		for(int i = 0; i < size; i++) {
+			E data = indices.get(i).data;
+			if (data == null ? elem == null : data.equals(elem)) {
+				removeAt(i);
+				return true;
 			}
-			return false;
 		}
+		return false;
+	}
 	
 		
 	public String toString() {
 			Node<E> curr = head;
-			StringBuilder s1 = new StringBuilder('[');
+			// new StringBuilder('[') would set the capacity to 91, not add a '['
+			StringBuilder s1 = new StringBuilder("[");
 			while (curr != null) {
-					s1.append(",");
 					s1.append(curr.data);
+					if (curr.next != null)
+						s1.append(",");
 					curr = curr.next;
 			}
 			s1.append("]");
