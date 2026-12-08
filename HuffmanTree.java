@@ -101,6 +101,8 @@ public class HuffmanTree {
 	public static int[] frequency(String s) {
 		int[] freq = new int[codex_size];
 		for (char c: s.toCharArray()) {
+			if (c >= codex_size)
+				throw new IllegalArgumentException("Only extended ASCII (0-255) characters are supported: '" + c + "'");
 			freq[c]++;
 		}
 		return freq;
@@ -202,7 +204,18 @@ public class HuffmanTree {
 			throw new IllegalArgumentException();
 		Node current = root;
 		StringBuilder s = new StringBuilder();
-		
+
+		// Edge case: only one distinct character, so the tree is a single leaf.
+		// encode() gives that character the one-bit code "0".
+		if (root instanceof LeafNode) {
+			for (Boolean b: coding) {
+				if (b)
+					throw new IllegalArgumentException("Invalid bit for a one-character tree");
+				s.append(((LeafNode) root).data);
+			}
+			return s.toString();
+		}
+
 		for (Boolean b: coding) {
 			if (current instanceof InternalNode) {
 				if (b) {
@@ -261,8 +274,12 @@ public class HuffmanTree {
 	
 	private boolean deepFirst(Node current, List<Boolean> p, Character b) {
 		if (current instanceof LeafNode) {
-			if(((LeafNode) current).data == b) 
+			if(((LeafNode) current).data == b) {
+				// A tree that is a single leaf would give an empty code, so use "0"
+				if (current == root)
+					p.add(false);
 				return true;
+			}
 			return false;
 		}else if (deepFirst(((InternalNode) current).left, p, b)) {
 			p.add(0, false);
@@ -282,6 +299,10 @@ public class HuffmanTree {
 		String s = "Some string you want to encode";
 		HuffmanTree t = new HuffmanTree(s); // Creates specific Huffman Tree for "s"
 		// Now you can use encode, decode, and toString to interact with your specific Huffman Tree
+		Boolean[] bits = t.efficientEncode(s);
+		System.out.println(t);
+		System.out.println(t.bitsToString(bits));
+		System.out.println(t.decode(bits));
 	}
 }
 

@@ -18,11 +18,16 @@ class TreapTest {
 		assertTrue(t1.add(5, 45));
 		assertTrue(t1.add(8, 40));
 		assertTrue(t1.find(3));
-		assertTrue(t1.find(45));
+		assertFalse(t1.find(45)); // 45 is a priority, not a key
 		assertFalse(t1.find(37));
 		assertFalse(t1.find(25));
 		assertTrue(t1.delete(5));
+		assertFalse(t1.find(5));
 		assertFalse(t1.delete(41));
+		// every other key must survive the delete
+		for (int k : new int[] {1, 2, 3, 6, 7, 8}) {
+			assertTrue(t1.find(k));
+		}
 	}
 	
 	@Test
@@ -36,12 +41,28 @@ class TreapTest {
 		assertTrue(t2.add(11, 80));
 		assertTrue(t2.add(12, 100));
 		assertTrue(t2.find(12));
-		assertTrue(t2.find(100));
+		assertFalse(t2.find(100)); // 100 is a priority, not a key
 		assertFalse(t2.find(47));
 		assertFalse(t2.find(96));
 		assertTrue(t2.delete(14));
 		assertFalse(t2.delete(90));
 		assertTrue(t2.find(7));
+		for (int k : new int[] {10, 3, 35, 7, 11, 12}) {
+			assertTrue(t2.find(k));
+		}
+	}
+
+	@Test
+	void testDeleteKeepsSubtrees() {
+		// Deleting a node with only a right child used to drop that child
+		Treap<Integer> t = new Treap<Integer>();
+		t.add(5, 100);
+		t.add(3, 90);
+		t.add(4, 80); // right child of 3
+		assertTrue(t.delete(3));
+		assertTrue(t.find(4));
+		assertTrue(t.find(5));
+		assertFalse(t.add(4, 1)); // duplicates are rejected
 	}
 	
 }

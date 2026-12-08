@@ -13,12 +13,21 @@ class IDLListTest {
 		for (int i=0; i<size;i++) {
 			l1.add(i);
 		}
+		// list is [4,3,2,1,0]; inserting at index 1 puts 5 in position 1
 		l1.add(1, 5);
-		assertTrue(5 == l1.get(0));
+		assertTrue(5 == l1.get(1));
+		assertTrue(4 == l1.get(0));
+		assertTrue(3 == l1.get(2));
 		
 		l1.add(0, 13);
 		assertTrue(13==l1.get(0));
 		assertTrue(13==l1.getHead());
+
+		// inserting at index == size appends
+		l1.add(l1.size(), 99);
+		assertTrue(99 == l1.getLast());
+		assertEquals("[13,4,5,3,2,1,0,99]", l1.toString());
+		assertThrows(IndexOutOfBoundsException.class, () -> l1.add(100, 1));
 	}
 
 	@Test
@@ -95,7 +104,7 @@ class IDLListTest {
 		
 		assertTrue(l1.remove(0));
 		size--;
-		assertEquals(size-1,l1.size());
+		assertEquals(size,l1.size());
 		assertFalse(l1.getLast()==0);
 	}
 
@@ -124,9 +133,13 @@ class IDLListTest {
 		size--;
 		assertEquals(size,l1.size());
 		
-		assertTrue(5 == l1.removeAt(3));
+		// list is now [1,2,3,4]
+		assertTrue(4 == l1.removeAt(3));
 		size--;
-		assertEquals(size,l1.remove(3));
+		assertEquals(size,l1.size());
+		assertTrue(l1.remove(Integer.valueOf(3)));
+		assertEquals("[1,2]", l1.toString());
+		assertThrows(IndexOutOfBoundsException.class, () -> l1.removeAt(5));
 	}
 
 	@Test
@@ -151,7 +164,8 @@ class IDLListTest {
 		for (int i =0; i<5;i++) {
 			l1.add(i);
 		}
-		assertEquals("[5,4,3,2,1,0,]", l1.toString());
+		assertEquals("[4,3,2,1,0]", l1.toString());
+		assertEquals("[]", new IDLList<Integer>().toString());
 	}
 }
 

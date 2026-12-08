@@ -116,6 +116,9 @@ public class Treap <E extends Comparable<E>> {
 
 	//helper function for add	
 	public boolean add(E key, int priority) {
+		if (key == null) {
+			throw new IllegalArgumentException("Key cannot be null");
+		}
 		if(root == null) {
 			root = new Node<E>(key, priority);
 			return true;
@@ -177,7 +180,7 @@ public class Treap <E extends Comparable<E>> {
 					if (root.right == null) {
 						return root.left;
 					} else if (root.left == null) {
-						return root.left;
+						return root.right; // was root.left, which dropped the whole right subtree
 					} else {
 						if (root.right.priority < root.left.priority) {
 							root = root.rotateRight();
@@ -205,8 +208,11 @@ public class Treap <E extends Comparable<E>> {
 			int eq = root.data.compareTo(key);
 			if (eq == 0) {
 				return true;
-			}else {
-				return find(root.left, key) || find(root.right, key);
+			} else if (eq > 0) {
+				// Use the BST ordering: only one subtree can hold the key (O(log n) expected, not O(n))
+				return find(root.left, key);
+			} else {
+				return find(root.right, key);
 			}
 		}
 	}
